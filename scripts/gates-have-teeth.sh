@@ -110,6 +110,8 @@ expect "apt package named curl is not a download" 0 "OK:" Dockerfile \
 expect "a commented-out unpinned install is not read" 0 "OK:" Dockerfile \
   "WORKDIR /src" "# RUN cargo install cargo-nextest
 WORKDIR /src"
+expect "cargo install --list is not an install" 0 "OK:" Dockerfile \
+  "cargo install --list" "cargo install --list; cargo install --list"
 expect "rustup target add is not a toolchain install" 0 "OK:" Dockerfile \
   "rustup target add" "rustup target add wasm32-unknown-unknown"
 

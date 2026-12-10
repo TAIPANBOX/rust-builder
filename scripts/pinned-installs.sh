@@ -17,7 +17,8 @@
 #                    written in the Dockerfile, AND pkg=version on every package
 #   pip install      --require-hashes and -r <file>; in that file every
 #                    requirement is name==version with at least one sha256
-#   cargo install    --locked AND --version <X.Y.Z>
+#   cargo install    --locked AND --version <X.Y.Z> (`cargo install --list` only
+#                    reads, and is not an install)
 #   rustup           the default toolchain is an exact X.Y.Z, never a channel
 #   ARG              an install that names ${VAR} needs `ARG VAR=<concrete>`
 #
@@ -187,7 +188,7 @@ for n, ins in instructions:
                         if not re.search(r"--hash=sha256:[0-9a-f]{64}", e):
                             fail(f"{reqs}: `{e.split()[0]}` has no --hash=sha256")
 
-        if re.match(r"cargo\s+install\b", cmd):
+        if re.match(r"cargo\s+install\b", cmd) and "--list" not in words:
             installs += 1
             if "--locked" not in words:
                 fail(f"{where}: `{cmd}` lacks --locked (its own dependencies would float)")
