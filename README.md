@@ -12,7 +12,7 @@ natively on each.
 | | version | how it is pinned |
 |---|---|---|
 | base | Debian 13 (trixie) slim | image digest |
-| system packages | gcc, libc6-dev, git, curl, file, make, pkg-config, perl, jq, python3, protobuf-compiler | snapshot.debian.org timestamp and `pkg=version` |
+| system packages | gcc, libc6-dev, git, curl, file, make, pkg-config, perl, jq, python3, protobuf-compiler, clang, llvm, libelf-dev | snapshot.debian.org timestamp and `pkg=version` |
 | Rust | 1.100.1, with rustfmt, clippy, llvm-tools-preview | rustup-init by sha256, toolchain by exact version |
 | targets | `x86_64`/`aarch64` `-unknown-linux-musl` and `-unknown-linux-gnu` | the toolchain |
 | zig | 0.17.1, from PyPI | wheel sha256 (`--require-hashes`) |
