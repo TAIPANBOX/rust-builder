@@ -13,6 +13,8 @@ name: image
 # ONE WORKFLOW FOR BOTH, ON PURPOSE (estate-gates C17): the pull request runs
 # the very jobs main runs, so the build is exercised on every edit; only the
 # steps that push, sign and attest are guarded off the pull_request event.
+# They are also guarded to refs/heads/main, so a manual run on any other
+# branch builds and tests but cannot move :stable.
 #
 # Standard runners only, which are free on a public repository: amd64 on
 # ubuntu-24.04, arm64 on ubuntu-24.04-arm. No emulation: building a compiler
@@ -69,7 +71,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: log in to GHCR
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -79,8 +81,8 @@ jobs:
       # provenance and sbom off in buildx: the per-arch digest stays a plain
       # image manifest, and both are attested below by GitHub's own signed
       # attestations instead of buildx's unsigned ones.
-      - name: build (pull request, loaded locally)
-        if: github.event_name == 'pull_request'
+      - name: build (pull request or a branch other than main, loaded locally)
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -93,7 +95,7 @@ jobs:
 
       - name: build and push by digest
         id: push
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -106,10 +108,9 @@ jobs:
       - name: the image to test
         id: ref
         env:
-          EVENT: ${{ github.event_name }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
+          if [ -z "$DIGEST" ]; then
             echo "ref=rust-builder:smoke" >> "$GITHUB_OUTPUT"
           else
             echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
@@ -123,7 +124,7 @@ jobs:
           docker run --rm -v "$PWD/tests/smoke:/smoke" "$REF" /smoke/run.sh
 
       - name: SBOM of this architecture's image
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ${{ steps.ref.outputs.ref }}
@@ -133,7 +134,7 @@ jobs:
           upload-release-assets: false
 
       - name: SBOM attestation
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
         with:
           subject-name: ${{ env.IMAGE }}
@@ -142,14 +143,14 @@ jobs:
           push-to-registry: true
 
       - name: hand the digest on
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           mkdir -p "$RUNNER_TEMP/digests"
           touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
 
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digest-${{ matrix.arch }}
@@ -160,7 +161,7 @@ jobs:
   publish:
     name: manifest, signature, provenance
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read

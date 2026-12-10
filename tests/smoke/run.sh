@@ -10,11 +10,10 @@ echo "== versions"
 rustc --version
 cargo --version
 zig version
-cargo zigbuild --version
-cargo auditable --version
-cargo audit --version
-cargo llvm-cov --version
-cargo mutants --version
+cargo install --list
+for tool in cargo-zigbuild cargo-auditable cargo-audit cargo-llvm-cov cargo-mutants; do
+  command -v "$tool" >/dev/null || { echo "FAIL: $tool is not on PATH"; exit 1; }
+done
 protoc --version
 
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/smoke-target}"

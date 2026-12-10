@@ -4,7 +4,7 @@ The shared build image for the TAIPANBOX Rust repositories. One image holds the
 whole Rust toolchain, so raising Rust, zig or a cargo tool is one reviewed pull
 request here instead of an edit in every repository's workflows.
 
-`ghcr.io/taipanbox/rust-builder`, for `linux/amd64` and `linux/arm64`, built
+`ghcr.io/taipanbox/rust-builder:<tag>`, for `linux/amd64` and `linux/arm64`, built
 natively on each.
 
 ## What is in it
@@ -34,8 +34,8 @@ on the runner, so no SBOM generator is baked in here.
 - `:<rust-version>-<yyyymmdd>`, for example `:1.100.1-20261210`: one publish.
 - `:stable`: the newest publish. It moves.
 
-Publishes happen on every merge to `main` and on the 1st of each month. Pin the
-digest, not a tag.
+Publishes happen on every merge to `main` and on the 1st of each month, and
+only from `main`. Pin the digest; the tag in front of it is for the reader.
 
 ## Using it in a workflow
 
@@ -43,7 +43,7 @@ digest, not a tag.
 jobs:
   build:
     runs-on: ubuntu-24.04          # ubuntu-24.04-arm for the arm64 image
-    container: ghcr.io/taipanbox/rust-builder@sha256:<digest>
+    container: ghcr.io/taipanbox/rust-builder:<tag>@sha256:<digest>
     steps:
       - uses: actions/checkout@<sha>
       - run: cargo zigbuild --locked --release --target x86_64-unknown-linux-musl
@@ -59,7 +59,7 @@ The manifest list and each per-architecture image are signed keyless by this
 repository's `image.yml` on `main`:
 
 ```sh
-cosign verify ghcr.io/taipanbox/rust-builder@sha256:<digest> \
+cosign verify ghcr.io/taipanbox/rust-builder:<tag>@sha256:<digest> \
   --certificate-identity-regexp '^https://github.com/TAIPANBOX/rust-builder/\.github/workflows/image\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -67,8 +67,8 @@ cosign verify ghcr.io/taipanbox/rust-builder@sha256:<digest> \
 Build provenance (manifest list) and the SPDX SBOM (each architecture):
 
 ```sh
-gh attestation verify oci://ghcr.io/taipanbox/rust-builder@sha256:<digest> -R TAIPANBOX/rust-builder
-gh attestation verify oci://ghcr.io/taipanbox/rust-builder@sha256:<per-arch-digest> -R TAIPANBOX/rust-builder \
+gh attestation verify oci://ghcr.io/taipanbox/rust-builder:<tag>@sha256:<digest> -R TAIPANBOX/rust-builder
+gh attestation verify oci://ghcr.io/taipanbox/rust-builder:<tag>@sha256:<per-arch-digest> -R TAIPANBOX/rust-builder \
   --predicate-type https://spdx.dev/Document/v2.3
 ```
 

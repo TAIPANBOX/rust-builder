@@ -125,8 +125,7 @@ RUN set -eux; \
     cargo install --locked --version "${CARGO_MUTANTS_VERSION}" cargo-mutants; \
     rm -rf /tmp/cargo-target "${CARGO_HOME}/registry" "${CARGO_HOME}/git"; \
     chmod -R a+rwX "${CARGO_HOME}" "${RUSTUP_HOME}"; \
-    cargo zigbuild --version; cargo auditable --version; cargo audit --version; \
-    cargo llvm-cov --version; cargo mutants --version
+    cargo install --list
 
 LABEL org.opencontainers.image.source="https://github.com/TAIPANBOX/rust-builder" \
       org.opencontainers.image.description="Shared Rust builder: Rust ${RUST_VERSION}, zig, cargo-zigbuild, musl and gnu targets for amd64 and arm64" \
