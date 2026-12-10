@@ -1,0 +1,11 @@
+[package]
+name = "rust-builder-smoke"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# One C dependency, compiled by build.rs through the cc crate: under
+# `cargo zigbuild` that compiler is zig, which is the path a musl release of
+# any estate crate with C in it (ring, zstd-sys) takes.
+[build-dependencies]
+cc = "=1.13.0"
