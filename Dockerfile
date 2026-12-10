@@ -18,6 +18,10 @@ FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af6
 
 # --- apt, from the Debian archive as it stood at one moment -----------------
 #
+# clang, llvm and libelf-dev are for eBPF builds (tokenfuse's radar crate,
+# aya-build and bpf-linker), so that job no longer installs them from a
+# snapshot service on every run.
+#
 # The snapshot is plain http on purpose: the slim base has no CA bundle yet,
 # and apt verifies every index against the Release signature regardless of
 # transport. Valid-Until is not checked because a snapshot's Release files are
@@ -63,7 +67,10 @@ RUN set -eux; \
       python3=3.13.5-1 \
       python3-venv=3.13.5-1 \
       protobuf-compiler=3.21.12-11+deb13u1 \
-      libprotobuf-dev=3.21.12-11+deb13u1; \
+      libprotobuf-dev=3.21.12-11+deb13u1 \
+      clang=1:19.0-63 \
+      llvm=1:19.0-63 \
+      libelf-dev=0.192-4; \
     rm -rf /var/lib/apt/lists/*
 
 # --- Rust ---------------------------------------------------------------------

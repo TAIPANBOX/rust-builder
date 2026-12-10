@@ -15,6 +15,10 @@ for tool in cargo-zigbuild cargo-auditable cargo-audit cargo-llvm-cov cargo-muta
   command -v "$tool" >/dev/null || { echo "FAIL: $tool is not on PATH"; exit 1; }
 done
 protoc --version
+# The eBPF build deps (tokenfuse radar): clang, the llvm tools, libelf headers.
+clang --version | head -1
+ls /usr/lib/llvm-*/bin/llvm-objcopy >/dev/null 2>&1 || { echo "FAIL: the llvm tools are missing (llvm)"; exit 1; }
+[ -f /usr/include/libelf.h ] || { echo "FAIL: libelf.h is missing (libelf-dev)"; exit 1; }
 
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/smoke-target}"
 native="$(uname -m)"
