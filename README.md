@@ -56,10 +56,11 @@ them (`ring`, `zstd-sys`) link without `musl-tools`.
 ## Verifying it
 
 The manifest list and each per-architecture image are signed keyless by this
-repository's `image.yml` on `main`:
+repository's `image.yml` on `main`, in the legacy signature format that
+policy-controller reads (hence `--new-bundle-format=false` on cosign 3):
 
 ```sh
-cosign verify ghcr.io/taipanbox/rust-builder:<tag>@sha256:<digest> \
+cosign verify --new-bundle-format=false ghcr.io/taipanbox/rust-builder:<tag>@sha256:<digest> \
   --certificate-identity-regexp '^https://github.com/TAIPANBOX/rust-builder/\.github/workflows/image\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

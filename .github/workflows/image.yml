@@ -234,11 +234,13 @@ jobs:
           subject-digest: ${{ steps.created.outputs.digest }}
           push-to-registry: true
 
+      # cosign 3 looks for the new bundle format unless told otherwise; the
+      # signature above is the legacy one, stored as the .sig tag.
       - name: the signature verifies, the way the README says to
         env:
           DIGEST: ${{ steps.created.outputs.digest }}
         run: |
-          cosign verify "$IMAGE@$DIGEST" \
+          cosign verify --new-bundle-format=false "$IMAGE@$DIGEST" \
             --certificate-identity-regexp '^https://github.com/TAIPANBOX/rust-builder/\.github/workflows/image\.yml@refs/heads/main$' \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
             > /dev/null
