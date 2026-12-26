@@ -67,8 +67,11 @@ expect() {
 }
 
 # --- must FAIL (exit 1) ---------------------------------------------------------
+# The base is read from the Dockerfile: a digest written here went stale on every
+# base-image update, and the case then mutated nothing.
+base="$(sed -n 's/^FROM \([^ ]*@sha256:[0-9a-f]*\).*/\1/p' Dockerfile | head -1)"
 expect "FROM by tag" 1 "not pinned by digest" Dockerfile \
-  "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0" "debian:trixie-slim"
+  "${base:-no FROM with a digest in the Dockerfile}" "${base%@*}"
 expect "apt package without =version" 1 "apt package make has no =version" Dockerfile \
   "make=4.4.1-2" "make"
 expect "apt without a snapshot source" 1 "no snapshot.debian.org" Dockerfile \

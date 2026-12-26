@@ -14,7 +14,7 @@
 # To raise a pin: change the ARG, open a pull request (the PR run builds both
 # architectures and runs the smoke test), merge. The merge publishes.
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 # --- apt, from the Debian archive as it stood at one moment -----------------
 #
